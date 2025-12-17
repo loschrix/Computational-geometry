@@ -1,0 +1,317 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[html]{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks]{hyperref}
+\usepackage{multirow}
+% captioning for non-float captions (provides \captionof)
+\usepackage{capt-of}
+% allow forcing placement of floats before sections
+\usepackage{placeins}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Zborowska Patrycja}
+\rhead{Algorytmy Geometryczne - Laboratorium 2}
+\cfoot{Strona \thepage\ z \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\begin{document}
+\noindent
+\begin{tabular}{ll}
+\textbf{Imię i nazwisko:} & Patrycja Zborowska \\
+\textbf{Data wykonania:} & 26 października 2025 \\
+\textbf{Numer ćwiczenia:} & Laboratorium 2 \\
+\end{tabular}
+
+\vspace{1cm}
+\tableofcontents
+\newpage
+
+% ==================== SEKCJA 1: DANE TECHNICZNE ====================
+\section{Dane techniczne}
+
+Wszystkie obliczenia i testy zostały przeprowadzone w następującym środowisku:
+\begin{itemize}
+    \item \textbf{Język programowania:} Python 3.12.7
+    \item \textbf{Środowisko:} Jupyter Notebook
+    \item \textbf{System operacyjny:} Microsoft Windows 11 Pro (Build 22631)
+    \item \textbf{Procesor:} AMD Ryzen 5 8645HS
+    \item \textbf{Wykorzystane biblioteki:}
+    \begin{itemize}
+        \item \texttt{numpy} (wersja 1.26.4) - operacje numeryczne
+        \item \texttt{pandas} (wersja 2.2.2) - przetwarzanie danych
+        \item \texttt{seaborn} (wersja 0.13.2) - wizualizacja
+        \item \texttt{matplotlib} (wersja 3.8.0) - wykresy
+        \item \texttt{time} - pomiar czasu
+    \end{itemize}
+\end{itemize}
+
+% ==================== SEKCJA 2: PODSTAWY TEORETYCZNE ====================
+\section{Podstawy teoretyczne}
+\subsection{Definicja otoczki wypukłej}
+\begin{minipage}{0.55\textwidth}
+Otoczka wypukła $CH(S)$ (dowolnego niepustego zbioru punktów) to najmniejszy zbiór wypukły zawierający $S$. Na płaszczyźnie dwuwymiarowej otoczka wypukła sprowadza się do najmniejszego wielokąta wypukłego zawierającego $S$.
+
+Listę punktów otoczki z $S$ podaje się wg konwencji w porządku przeciwnym do ruchu wskazówek zegara (układ prawoskrętny).
+
+W przypadku punktów współliniowych do otoczki należeć mogą jedynie punkty najbardziej oddalone od siebie na płaszczyźnie.
+\end{minipage}%
+\hfill
+\begin{minipage}{0.4\textwidth}
+    \centering
+    \includegraphics[width=0.8\textwidth]{hull.png}
+    \captionof{figure}{Przykładowa otoczka wypukła $\mathcal{L} = (p_1, p_3, p_4, p_5, p_6, p_8)$ ze zbioru punktów $\{p_1, p_2, \ldots, p_8\}$}
+    \label{fig:example_hull}
+\end{minipage}
+
+\subsection{Algorytmy znajdowania otoczki wypukłej}
+
+\subsubsection{Algorytm Grahama}
+Algorytm Grahama funkcjonuje poprzez regularne usuwanie wierzchołków wklęsłych. Realizowane jest to poprzez utrzymywanie stosu wierzchołków „kandydujących” na punkty otoczki oraz iterację po liście punktów posortowanych ze względu na kąt.
+
+\begin{enumerate}
+    \item Wybieramy z podanego zbioru $S$ punkt początkowy $p_0$, posiadający najniższą współrzędną $y$. W przypadku kilku takich punktów, wybieramy ten o najmniejszej współrzędnej $x$.
+    \item Sortujemy pozostałe punkty według kąta utworzonego między wektorem $(p_0, p)$ a dodatnią osią OX. Jeżeli kilka punktów tworzy identyczny kąt, zachowujemy tylko ten najbardziej oddalony od $p_0$, a resztę usuwamy, otrzymując uporządkowany ciąg $\{p_1, p_2, ... p_m\}$.
+    \item Tworzymy pusty stos $S$ na który wkładamy punkty $p_0, p_1, p_2$. Ustanawiamy $t$ jako indeks stosu oraz $i$ równe 3.
+    \item Dopóki $i < m$, sprawdzamy czy punkt $p_i$ leży na lewo od prostej wyznaczonej przez $S[t-1]$ i $S[t]$. Jeśli tak, dodajemy $p_i$ na stos, zwiększając $t$ i $i$ o 1; w przeciwnym razie zdejmujemy punkt ze stosu (zmniejszając $t$ o 1) i ponawiamy sprawdzenie dla tego samego $p_i$.
+\end{enumerate}
+
+Na złożoność algorytmu Grahama wpływ mają szukanie minimum, sortowanie, inicjalizacja stosu oraz porównywanie współrzędnych i badanie położenia punktu względem prostej. Ze względu na to, że każdy z punktów analizowany jest tylko raz, to dominujący wpływ na złożoność ma sortowanie punktów. W efekcie złożoność algorytmu wynosi $O(n \log n)$, gdzie $n$ - liczba punktów zbioru początkowego.
+
+\subsubsection{Algorytm Jarvisa}
+Algorytm Jarvisa działa podobnie do owijania prezentu papierem - w każdym kroku podejmuje lokalnie optymalne decyzje, wybierając punkt tworzący najmniejszy możliwy kąt z aktualną krawędzią, bez uwzględniania przyszłych wyborów. Ostatecznie prowadzi to do znalezienia globalnie optymalnego rozwiązania, czyli poprawnej otoczki wypukłej.
+
+\begin{enumerate}
+    \item Znajdujemy punkt $p_0$ z $S$ o najmniejszej współrzędnej $y$, w przypadku wielu takich punktów wybieramy ten o najmniejszej współrzędnej $x$. Ten punkt dodajemy do otoczki.
+    \item Dla każdego kolejnego punktu ze zbioru szukamy punktu, którego kąt liczony przeciwnie do wskazówek zegara względem ostatniej krawędzi otoczki jest najmniejszy.
+    \item Jeżeli nie ma punktu o mniejszym kącie to dodajemy go do otoczki
+    \item Powtarzamy procedurę do momentu powrotu do punktu $p_0$.
+\end{enumerate}
+
+Złożoność algorytmu Jarvisa wynosi $O(nk)$, gdzie $k$ to liczba punktów otoczki, a $n$ to liczba punktów całego zbioru. Dla specyficznych zbiorów punktów, takich jak punkty ułożone na prostokącie, liczba $k$ pozostaje rzędu $O(1)$, co sprawia, że algorytm wykazuje liniową złożoność czasową względem liczby punktów wejściowych.
+
+% ==================== SEKCJA 3: REALIZACJA ĆWICZENIA ====================
+\section{Realizacja ćwiczenia}
+
+\subsection{Zbiory punktów testowych}
+Wszystkie współrzędne punktów są typu \texttt{float64}, obliczane z tolerancją zera $\varepsilon = 10^{-15}$ (minimalna wartość, dla której przechodzą wszystkie testy).
+
+\begin{enumerate}
+    \item \textbf{Zestaw A (\texttt{points\_a}):} 100 punktów o współrzędnych z przedziału $[-100, 100]^2$
+    \item \textbf{Zestaw B (\texttt{points\_a}):} 100 punktów rozmieszczonych na okręgu o środku $(0,0)$ i promieniu $R=10$
+    \item \textbf{Zestaw C (\texttt{points\_a}):} 100 punktów na obwodzie prostokąta o wierzchołkach $(-10,10)$, $(-10,-10)$, $(10,-10)$, $(10,10)$
+    \item \textbf{Zestaw D (\texttt{points\_a}):} 94 punkty: 1 na każdym wierzchołku, 25 na każdym z boków kwadratu leżących na osiach $x$ i $y$ oraz 20 na każdej przekątnej kwadratu o wierzchołkach $(0, 0)$, $(10, 0)$, $(10, 10)$, $(0, 10)$
+\end{enumerate}
+
+\subsection{Implementacja algorytmów}
+
+Implementacja wykorzystuje dwie kluczowe funkcje pomocnicze:
+\begin{itemize}
+    \item \texttt{orientation(p, q, r)} - określa orientację trójki punktów (zwraca -1 dla prawoskrętu, +1 dla lewoskrętu, 0 dla współliniowości)
+    \item \texttt{distSQ(a, b)} - oblicza kwadrat odległości między punktami
+\end{itemize}
+
+\subsubsection{Algorytm Grahama}
+\begin{enumerate}
+    \item \textbf{Wybór punktu startowego:} Punkt o najmniejszej współrzędnej y (przy remisie najmniejsza x)
+    \item \textbf{Sortowanie:} Pozostałe punkty sortowane są kątowo względem punktu startowego przy użyciu wbudowanej funkcji \texttt{sorted} z własnym komparatorem. Komparator wykorzystuje funkcję \texttt{orientation} - dla punktów współliniowych zachowuje punkt bardziej oddalony, tzn. ustawia ten bliższy na sztuczny "prawoskręt" (porównanie przez \texttt{distSQ})
+    \item \textbf{Budowa otoczki:} Używany jest stos. Dla każdego punktu z posortowanej listy, dopóki na stosie są co najmniej 2 punkty i orientacja z bieżącym punktem nie jest lewoskrętna, punkt ze szczytu stosu jest usuwany. Następnie bieżący punkt dodawany jest na stos
+\end{enumerate}
+
+\subsubsection{Algorytm Jarvisa}
+\begin{enumerate}
+    \item \textbf{Inicjalizacja:} Start od punktu najbardziej na lewo (najmniejsza x, przy remisie największa y)
+    \item \textbf{Proces owijania:} W każdym kroku przeglądane są wszystkie punkty w poszukiwaniu tego, który tworzy najbardziej lewoskrętną krawędź (największa wartość lewoskrętna z \texttt{orientation})
+    \item \textbf{Obsługa przypadków specjalnych:} Dla punktów współliniowych wybierany jest punkt bardziej oddalony (porównanie przez \texttt{distSQ})
+    \item \textbf{Zakończenie:} Algorytm kończy działanie po powrocie do punktu startowego
+\end{enumerate}
+
+\subsection{Przebieg eksperymentu}
+\begin{enumerate}
+    \item Dla każdego zbioru testowego wyznaczono otoczkę wypukłą oboma algorytmami
+    \item Czasy działania mierzono z użyciem funkcji \texttt{perf\_counter} z modułu \texttt{time} 
+    \item Wyniki czasowe zapisano do plików tekstowych
+    \item Wygenerowano wizualizacje przedstawiające zbiory punktów i obliczone otoczki
+    \item Przeprowadzono dodatkowe testy dla większych rozmiarów zbiorów (1000 i 10000 punktów)
+\end{enumerate}
+
+% ==================== SEKCJA 4: WYNIKI I ANALIZA ====================
+% Ensure all previous floats are placed before results
+\newpage
+\FloatBarrier
+\section{Wyniki i analiza}
+
+% ==================== LEGENDA ====================
+
+\subsection{Legenda kolorów i oznaczeń}
+\noindent
+	\textcolor[HTML]{008000}{\textbullet} punkty w wizualizacji zbiorów \\
+	\textcolor[HTML]{ff5656}{\textbullet} krawędzie otoczki wypukłej \\
+	\textcolor{blue}{\textbullet} wierzchołki otoczki wypukłej \\
+	\textcolor{gray}{\textbullet} pozostałe punkty
+	
+
+\subsection{Wizualizacja zbiorów punktów}
+Na rysunku \ref{fig:all_points} przedstawiono wygenerowane zbiory punktów testowych, które następnie są wykorzystywane do badania działania algorytmów otoczki wypukłej.
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{cc}
+\includegraphics[width=0.45\textwidth]{green_points_a.png} &
+\includegraphics[width=0.45\textwidth]{green_points_b.png} \\
+Zestaw A & Zestaw B \\[10pt]
+\includegraphics[width=0.45\textwidth]{green_points_c.png} &
+\includegraphics[width=0.45\textwidth]{green_points_d.png} \\
+Zestaw C & Zestaw D
+\end{tabular}
+\caption{Wygenerowane zbiory punktów testowych}
+\label{fig:all_points}
+\end{figure}
+\newpage
+\subsection{Ilustracje otoczek wypukłych}
+Na rysunku \ref{fig:hulls_graham} przedstawiono otoczki wypukłe dla wszystkich zbiorów punktów dla algorytmu Grahama i Jarvisa, ponieważ u nas są one identyczne.
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{cc}
+\includegraphics[width=0.45\textwidth]{hull_graham_a.png} &
+\includegraphics[width=0.45\textwidth]{hull_graham_b.png} \\
+Zestaw A & Zestaw B \\[10pt]
+\includegraphics[width=0.45\textwidth]{hull_graham_c.png} &
+\includegraphics[width=0.45\textwidth]{hull_graham_d.png} \\
+Zestaw C & Zestaw D
+\end{tabular}
+\caption{Otoczki wypukłe wyznaczone algorytmem Grahama/Jarvisa}
+
+\label{fig:hulls_graham}
+\end{figure}
+\newpage
+\subsection{Wyniki działania algorytmów dla różnych generatorów i rozmiarów}
+\hyperref[tab:hull_results_sizes]{Tabela~\ref{tab:hull_results_sizes}} przedstawia liczbę wierzchołków otoczki oraz czasy działania algorytmów dla wszystkich zbiorów i dla ich różnych rozmiarów.\\
+
+\begin{table}[H]
+\centering
+\caption{Porównanie wyników algorytmów Grahama i Jarvisa dla różnych rozmiarów zbiorów}
+\label{tab:hull_results_sizes}
+\vspace{0.5cm} % Dodana interlinia
+\begin{tabular}{cccccc}
+	\toprule
+	\textbf{Zbiór} & \textbf{Liczba punktów} & \textbf{Liczba wierzchołków} & \textbf{Graham [ms]} & \textbf{Jarvis [ms]} \\
+\midrule
+% --- UNIFORM (A) ---
+\multirow{3}{*}{A} 
+& 100 & 10 & 0.320 & 0.574 \\
+& 1000 & 16 & 5.364 & 5.732 \\
+& 10000 & 25 & 60.767 & 91.470 \\
+\hline
+% --- CIRCLE (B) ---
+\multirow{3}{*}{B} 
+& 100 & 100 & 0.299 & 3.576 \\
+& 1000 & 1000 & 4.246 & 394.295 \\
+& 10000 & 10000 & 54.113 & 37574.720 \\
+\hline
+% --- RECTANGLE (C) ---
+\multirow{3}{*}{C} 
+& 100 & \multirow{3}{*}{8} & 0.376 & 0.361 \\
+& 1000 & & 5.084 & 4.397 \\
+& 10000 & & 73.822 & 39.875 \\
+\hline
+% --- SQUARE (D) ---
+\multirow{3}{*}{D}
+& 100 & \multirow{3}{*}{4} & 0.438 & 0.168 \\
+& 1000 & & 6.410 & 1.498 \\
+& 10000 & & 88.724 & 17.335 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analiza poprawności i wydajności}
+
+Na podstawie szczegółowych wyników z \hyperref[tab:hull_results_sizes]{Tabeli~\ref{tab:hull_results_sizes}} można przeprowadzić pogłębioną analizę zachowania obu algorytmów:
+
+\begin{enumerate}
+    \item \textbf{Zbiór A (punkty losowe):}
+    \begin{itemize}
+        \item Liczba wierzchołków rośnie logarytmicznie wraz ze wzrostem liczby punktów (10 → 16 → 25), co jest typowe dla zbiorów losowych.
+        \item Algorytm Grahama utrzymuje stabilną przewagę wydajnościową, co potwierdza jego lepszą złożoność teoretyczną $O(n \log n)$ w porównaniu do $O(nh)$ Jarvisa.
+        \item Różnica w czasach wykonania staje się bardziej wyraźna dla 10000 punktów (60.77 ms vs 91.47 ms).
+    \end{itemize}
+    
+    \item \textbf{Zbiór B (okrąg - przypadek pesymistyczny):}
+    \begin{itemize}
+        \item Wszystkie punkty należą do otoczki wypukłej ($h = n$), co stanowi najgorszy przypadek dla algorytmu Jarvisa.
+        \item Algorytm Grahama demonstruje doskonałą wydajność - czas wzrasta w sposób zbliżony do liniowego (0.30 → 4.25 → 54.11 ms).
+        \item Algorytm Jarvisa wykazuje złożoność kwadratową $O(n^2)$ - czas wykonania dla 10000 punktów (37.57 s) jest około 700 razy dłuższy niż Grahama.
+    \end{itemize}
+    
+    \item \textbf{Zbiór C (prostokąt):}
+    \begin{itemize}
+        \item Liczba wierzchołków pozostaje stała ($h = 8$) niezależnie od liczby punktów wejściowych.
+        \item Algorytm Jarvisa stopniowo zyskuje przewagę wydajnościową, która staje się wyraźna dla 10000 punktów (73.82 ms vs 39.88 ms).
+        \item Algorytm Grahama, pomimo lepszej złożoności teoretycznej, traci na konieczności sortowania wszystkich punktów.
+    \end{itemize}
+    
+    \item \textbf{Zbiór D (kwadrat z przekątnymi):}
+    \begin{itemize}
+        \item Stała liczba wierzchołków ($h = 4$) sprawia, że algorytm Jarvisa osiąga najlepsze wyniki.
+        \item Przewaga Jarvisa nad Grahamem systematycznie rośnie z zwiększaniem rozmiaru danych (0.17 vs 0.48 ms → 1.50 vs 6.41 ms → 17.34 vs 88.72 ms).
+        \item Wizualizacje potwierdzają geometryczną poprawność obu algorytmów - otoczki mają identyczny kształt dla wszystkich zbiorów testowych.
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Potwierdzenie złożoności teoretycznej:}
+\begin{itemize}
+    \item Algorytm Grahama zachowuje złożoność $O(n \log n)$ we wszystkich przypadkach, co widać po stosunkowo łagodnym wzroście czasu wykonania.
+    \item Algorytm Jarvisa potwierdza złożoność $O(nh)$ - doskonałą dla małych $h$ (zbiory C, D) i katastrofalną dla dużych $h$ (zbiór B).
+    \item Dla zbiorów losowych (zbiór A) o średniej liczbie wierzchołków, Graham utrzymuje niewielką przewagę.
+\end{itemize}
+
+\section{Wnioski}
+
+Na podstawie przeprowadzonych eksperymentów i analizy wyników z \hyperref[tab:hull_results_sizes]{Tabeli~\ref{tab:hull_results_sizes}} oraz wizualizacji można sformułować następujące wnioski:
+
+\begin{enumerate}
+    \item \textbf{Wpływ charakteru zbioru na wydajność algorytmów:}
+    \begin{itemize}
+        \item Algorytm Grahama wykazuje lepszą wydajność dla zbiorów o dużej liczbie punktów na otoczce wypukłej (np. zbiór B - okrąg), gdzie jego złożoność $O(n \log n)$ jest znacząco lepsza od złożoności Jarvisa $O(nh)$ przy $h \approx n$.
+        \item Algorytm Jarvisa jest bardziej efektywny dla zbiorów o małej liczbie wierzchołków otoczki (np. zbiory C i D), gdzie $h$ jest stałe lub bardzo małe, co daje w praktyce złożoność liniową.
+    \end{itemize}
+    
+    \item \textbf{Skalowalność algorytmów:}
+    \begin{itemize}
+        \item Dla dużych zbiorów danych (10 000 punktów) algorytm Grahama demonstruje lepszą skalowalność w przypadku zbiorów losowych (zbiór A) i okręgu (zbiór B).
+        \item W przypadku zbiorów o stałej liczbie wierzchołków (zbiory C i D) algorytm Jarvisa skaluje się lepiej, a jego przewaga wydajnościowa rośnie wraz ze wzrostem liczby punktów.
+    \end{itemize}
+    
+    \item \textbf{Poprawność geometryczna:}
+    \begin{itemize}
+        \item Oba algorytmy poprawnie wyznaczają otoczki wypukłe dla wszystkich testowanych konfiguracji punktów, co potwierdzają wizualizacje.
+        \item W przypadkach punktów współliniowych (zbiory C i D) algorytmy prawidłowo identyfikują tylko skrajne punkty jako wierzchołki otoczki.
+    \end{itemize}
+    
+    \item \textbf{Praktyczne wskazówki doboru algorytmu:}
+    \begin{itemize}
+        \item Dla zbiorów o nieznanej charakterystyce zaleca się użycie algorytmu Grahama jako bardziej uniwersalnego.
+        \item Dla zbiorów, gdzie wiadomo, że otoczka będzie miała małą liczbę wierzchołków, algorytm Jarvisa może być lepszym wyborem.
+        \item W aplikacjach czasu rzeczywistego z dynamicznie zmieniającymi się danymi warto rozważyć hybrydowe podejście z wstępną analizą charakteru zbioru.
+    \end{itemize}
+\end{enumerate}
+
+% ==================== SEKCJA 7: BIBLIOGRAFIA ====================
+\section{Bibliografia}
+\begin{enumerate}
+    \item Materiały z wykładu „Algorytmy Geometryczne"
+    \item Dokumentacja biblioteki NumPy: \url{https://numpy.org/doc/}
+    \item Dokumentacja biblioteki Matplotlib: \url{https://matplotlib.org/}
+    \item Tutorial GeeksForGeeks: \url{https://www.geeksforgeeks.org/dsa/convex-hull-algorithm/}
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,9 @@
+Algorytm w notebooku poprawnie się wykona przy następującym drzewie katalogów:
+
+- files
+    - plots
+      	- a
+    	- b
+    	- c
+    	- d
+    - time

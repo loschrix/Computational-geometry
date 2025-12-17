@@ -1,0 +1,320 @@
+\documentclass[11pt,a4paper]{article}
+
+% Polskie znaki i język
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage[T1]{fontenc}
+
+% Pakiety matematyczne i graficzne
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+
+% Formatowanie strony
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% Hiperłącza
+\usepackage[hidelinks]{hyperref}
+
+% Nagłówek i stopka
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Zborowska Patrycja}
+\rhead{Algorytmy Geometryczne - Laboratorium 1}
+\cfoot{Strona \thepage\ z \pageref{LastPage}}
+
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+% Dane podstawowe na pierwszej stronie
+\noindent
+\begin{tabular}{ll}
+\textbf{Imię i nazwisko:} & Patrycja Zborowska \\
+\textbf{Data wykonania:} & 13 października 2025 \\
+\textbf{Numer ćwiczenia:} & Laboratorium 1 \\
+\end{tabular}
+
+\vspace{1.5cm}
+
+\begin{center}
+    {\huge\bfseries Sprawozdanie z Laboratorium 1\par}
+    \vspace{0.5cm}
+    {\LARGE Podstawowe predykaty geometryczne\par}
+    \vspace{0.3cm}
+    {\Large Przeprowadzanie testów, wizualizacja i opracowanie wyników\par}
+\end{center}
+
+\vspace{1cm}
+
+\tableofcontents
+\newpage
+
+% ==================== SEKCJA 1: DANE TECHNICZNE ====================
+\section{Dane techniczne}
+
+Wszystkie obliczenia i testy zostały przeprowadzone w następującym środowisku:
+
+\begin{itemize}
+    \item \textbf{Język programowania:} Python 3.12.7
+    \item \textbf{Środowisko:} Jupyter Notebook
+    \item \textbf{System operacyjny:} Microsoft Windows 11 Pro (Build 22631)
+    \item \textbf{Procesor:} AMD Ryzen 5 8645HS
+    \item \textbf{Wykorzystane biblioteki:}
+    \begin{itemize}
+        \item \texttt{numpy} (wersja 1.26.4) - operacje numeryczne i macierzowe (w tym funkcja \texttt{np.linalg.det})
+        \item \texttt{pandas} (wersja 2.2.2) - przetwarzanie i analiza danych tabelarycznych
+        \item \texttt{seaborn} (wersja 0.13.2) - zaawansowane wykresy statystyczne z rozkładami brzegowymi
+        \item \texttt{time} - pomiar czasu wykonania operacji
+    \end{itemize}
+\end{itemize}
+
+% ==================== SEKCJA 2: PODSTAWY TEORETYCZNE ====================
+\section{Podstawy teoretyczne}
+
+\subsection{Problem klasyfikacji punktu względem prostej}
+
+Klasyfikacja punktu $c = (x, y)$ względem prostej przechodzącej przez punkty $a$ i $b$ polega na określeniu, czy punkt znajduje się:
+\begin{itemize}
+    \item po lewej stronie prostej (oznaczenie: L),
+    \item po prawej stronie prostej (oznaczenie: R),
+    \item na prostej, tj. jest współliniowy z punktami $a$ i $b$ (oznaczenie: ON).
+\end{itemize}
+
+\subsection{Metody obliczeniowe}
+
+Klasyfikację przeprowadza się przez obliczenie wyznacznika macierzy. Użyto metod:
+\begin{itemize}
+    \item wyznacznik \textbf{2×2}
+    \item wyznacznik \textbf{3×3} (metoda Sarrusa)
+\end{itemize}
+Obie metody są matematycznie równoważne i dają identyczne wyniki dla dokładnych obliczeń arytmetycznych.
+
+\subsection{Interpretacja wyniku}
+
+Dla obliczonego wyznacznika $D$ i ustalonej tolerancji $\varepsilon$:
+\begin{itemize}
+    \item jeśli $D > \varepsilon$: punkt $c$ jest po \textbf{lewej} stronie prostej $ab$ (oznaczenie: L)
+    \item jeśli $D < -\varepsilon$: punkt $c$ jest po \textbf{prawej} stronie prostej $ab$ (oznaczenie: R)
+    \item jeśli $|D| \leq \varepsilon$: punkt $c$ jest \textbf{współliniowy} z punktami $a$ i $b$ (oznaczenie: ON)
+\end{itemize}
+
+% ==================== SEKCJA 3: REALIZACJA ĆWICZENIA ====================
+\section{Realizacja ćwiczenia}
+
+\subsection{Zbiory punktów testowych}
+
+\begin{enumerate}
+    \item \textbf{Zestaw A (\texttt{points\_a}):} $10^5$ punktów na obszarze $[-1000, 1000]^2$
+    \item \textbf{Zestaw B (\texttt{points\_b}):} $10^5$ punktów na obszarze $[-10^{14}, 10^{14}]^2$
+    \item \textbf{Zestaw C (\texttt{points\_c}):} $1000$ punktów na okręgu o środku $(0, 0)$ i promieniu $R = 100$
+    \item \textbf{Zestaw D (\texttt{points\_d}):} $1000$ punktów współliniowych na prostej przez $a = (-1.0, 0.0)$ i $b = (1.0, 0.1)$
+\end{enumerate}
+
+\subsection{Odcinek testowy}
+
+Wszystkie testy wykonano względem odcinka $ab$: $a = (-1.0, 0.0)$, $b = (1.0, 0.1)$. Generowany jest on przez punkt $A=(A_x, A_y)$ oraz wektor kierunkowy $\vec{AB}$. 
+
+\subsection{Metody obliczania wyznacznika}
+
+\begin{enumerate}
+    \item \texttt{mat\_det\_3x3} - wyznacznik 3×3 (implementacja własna)
+    \item \texttt{mat\_det\_3x3\_lib} - wyznacznik 3×3 (funkcja \texttt{np.linalg.det})
+    \item \texttt{mat\_det\_2x2} - wyznacznik 2×2 (implementacja własna)
+    \item \texttt{mat\_det\_2x2\_lib} - wyznacznik 2×2 (funkcja \texttt{np.linalg.det})
+\end{enumerate}
+
+\subsection{Parametry testów}
+
+Każdy zbiór przetestowano dla kombinacji parametrów:
+
+\begin{itemize}
+    \item \textbf{Tolerancja ($\varepsilon$):} $10^{-12}$, $10^{-9}$, $10^{-6}$, $10^{-3}$
+    \item \textbf{Precyzja:} \texttt{float32}, \texttt{float64}
+    \item \textbf{Metody:} 4 wymienione powyżej
+\end{itemize}
+
+\textbf{Uwaga:} Pominięto kombinacje gdzie $\varepsilon < \varepsilon_{\text{maszynowy}}$ dla danej precyzji:
+\begin{itemize}
+    \item \texttt{float32} ($\varepsilon_{\text{masz}} \approx 1.19 \times 10^{-7}$): testowano tylko $10^{-6}$ i $10^{-3}$ (2 kombinacje)
+    \item \texttt{float64} ($\varepsilon_{\text{masz}} \approx 2.22 \times 10^{-16}$): testowano $10^{-12}$, $10^{-9}$, $10^{-6}$, $10^{-3}$ (4 kombinacje)
+\end{itemize}
+
+Łącznie: $(2 + 4) \times 4 = 24$ kombinacje dla każdego zbioru (96 testów).
+
+\subsection{Metoda referencyjna}
+
+Jako referencję przyjęto najbardziej dokładną dostępną kombinację: 
+\begin{itemize}
+    \item wyznacznik 3×3 biblioteczny NumPy (\texttt{mat\_det\_3x3\_lib})
+    \item precyzja \texttt{float64}
+    \item tolerancja $\varepsilon = 10^{-12}$.
+Pozwoli nam to zminimalizować utraty cyfr znaczących przy dużych współrzędnych (np. $10^{14}$). 
+\end{itemize}
+Wszystkie pozostałe kombinacje porównywano z referencją w celu wykrycia różnic.
+
+% ==================== SEKCJA 4: WYNIKI I ANALIZA ====================
+\section{Wyniki i analiza}\label{sec:wyniki}
+
+\subsection{Wizualizacja wygenerowanych zbiorów punktów}
+
+Na rysunku \ref{fig:all_points} przedstawiono cztery wygenerowane zbiory punktów testowych, które następnie są wykorzystywane do analizy klasyfikacji punktów.
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{cc}
+\includegraphics[width=0.45\textwidth]{plots/points_a.png} &
+\includegraphics[width=0.45\textwidth]{plots/points_b.png} \\
+Zestaw A & Zestaw B \\[10pt]
+\includegraphics[width=0.45\textwidth]{plots/points_c.png} &
+\includegraphics[width=0.45\textwidth]{plots/points_d.png} \\
+Zestaw C & Zestaw D
+\end{tabular}
+\caption{Wygenerowane zbiory punktów testowych}
+\label{fig:all_points}
+\end{figure}
+
+\subsection{Analiza klasyfikacji punktów}
+
+Analizowano liczbę punktów sklasyfikowanych jako leżące po lewej (L), prawej (R) stronie oraz współliniowych (ON) względem odcinka $ab$. \\
+
+\textbf{Wyjaśnienie wykresów:} Wykresy pokazują rozkład punktów w przestrzeni 2D. Histogramy brzegowe (u góry i z boku) przedstawiają rozkład gęstości punktów wzdłuż osi X i Y. \\
+
+\textbf{Legenda kolorów:}
+
+\noindent
+\textcolor{blue}{$\bullet$} punkty po lewej stronie prostej (L) \\
+\textcolor{orange}{$\bullet$} punkty po prawej stronie prostej (R) \\
+\textcolor{green}{$\bullet$} punkty współliniowe (ON) \\
+\textcolor{red}{\rule{0.8em}{0.8em}} odcinek $ab$
+
+\subsection{Wizualizacja klasyfikacji}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{cc}
+\includegraphics[width=0.45\textwidth]{plots/classification_a.png} &
+\includegraphics[width=0.45\textwidth]{plots/classification_b.png} \\
+Zestaw A & Zestaw B \\[10pt]
+\includegraphics[width=0.45\textwidth]{plots/classification_c.png} &
+\includegraphics[width=0.45\textwidth]{plots/classification_d.png} \\
+Zestaw C & Zestaw D
+\end{tabular}
+\caption{Klasyfikacja punktów dla wszystkich zbiorów testowych}
+\label{fig:all_classifications}
+\end{figure}
+
+\subsection{Wyniki testów}
+
+Dla zestawów A, C i D wszystkie metody osiągnęły idealną zgodność z metodą referencyjną. Tabela 1 przedstawia wyniki metody referencyjnej.
+
+\begin{table}[H]
+\centering
+\caption{Klasyfikacja punktów dla zestawów A, C i D (metoda referencyjna)}
+\label{tab:results_acd}
+\begin{tabular}{lllrrrrr}
+\toprule
+\textbf{Zestaw} & \textbf{Eps} & \textbf{Typ} & \textbf{Metoda} & \textbf{L} & \textbf{R} & \textbf{ON} & \textbf{Czas [s]} \\
+\midrule
+A & $10^{-12}$ & float64 & mat\_det\_3x3\_lib & 50191 & 49809 & 0 & 0.307 \\
+C & $10^{-12}$ & float64 & mat\_det\_3x3\_lib & 49820 & 50180 & 0 & 0.003 \\
+D & $10^{-12}$ & float64 & mat\_det\_3x3\_lib & 0 & 0 & 1000 & 0.003 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Wyniki dla zestawu B}
+
+Tabela \ref{tab:results_b} przedstawia kombinacje z różnicami dla zestawu B (współrzędne $10^{14}$).
+
+\begin{table}[H]
+\centering
+\caption{Klasyfikacja punktów dla zestawu B ($10^5$ punktów, obszar $[-10^{14}, 10^{14}]^2$)}
+\label{tab:results_b}
+\small
+\begin{tabular}{lllrrrrr}
+\toprule
+\textbf{Eps} & \textbf{Typ} & \textbf{Metoda} & \textbf{L} & \textbf{R} & \textbf{ON} & \textbf{Różn.} & \textbf{Czas [s]} \\
+\midrule
+$10^{-9}$ & float64 & mat\_det\_2x2\_lib & 49819 & 50179 & 2 & 2 & 0.299 \\
+$10^{-12}$ & float64 & mat\_det\_2x2\_lib & 49819 & 50179 & 2 & 2 & 0.299 \\
+$10^{-6}$ & float64 & mat\_det\_2x2\_lib & 49819 & 50179 & 2 & 2 & 0.301 \\
+$10^{-3}$ & float64 & mat\_det\_2x2\_lib & 49819 & 50179 & 2 & 2 & 0.305 \\
+\midrule
+$10^{-9}$ & float64 & mat\_det\_2x2 & 49819 & 50178 & 3 & 3 & 0.161 \\
+$10^{-12}$ & float64 & mat\_det\_2x2 & 49819 & 50178 & 3 & 3 & 0.164 \\
+$10^{-6}$ & float64 & mat\_det\_2x2 & 49819 & 50178 & 3 & 3 & 0.162 \\
+$10^{-3}$ & float64 & mat\_det\_2x2 & 49819 & 50178 & 3 & 3 & 0.162 \\
+\midrule
+$10^{-3}$ & float32 & mat\_det\_2x2\_lib & 6588 & 6630 & 86782 & 93337 & 0.325 \\
+$10^{-6}$ & float32 & mat\_det\_2x2\_lib & 6588 & 6630 & 86782 & 93337 & 0.339 \\
+\midrule
+$10^{-6}$ & float32 & mat\_det\_2x2 & 0 & 0 & 100000 & 100000 & 0.161 \\
+$10^{-3}$ & float32 & mat\_det\_2x2 & 0 & 0 & 100000 & 100000 & 0.164 \\
+\midrule
+\multicolumn{8}{c}{\textbf{Metoda referencyjna (wzorzec):}} \\
+$\mathbf{10^{-12}}$ & \textbf{float64} & \textbf{mat\_det\_3x3\_lib} & \textbf{49820} & \textbf{50180} & \textbf{0} & \textbf{-} & \textbf{0.307} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analiza wydajności}
+
+Pomiar czasu wykonania przeprowadzono za pomocą funkcji \texttt{time.perf\_counter()}, zapewniającej wysoką rozdzielczość czasową. Tabela \ref{tab:performance} przedstawia średnie czasy wykonania dla wszystkich kombinacji metod i typów danych (uśrednione po czterech zestawach testowych).
+
+\begin{table}[H]
+\centering
+\caption{Średnie czasy wykonania metod (od najszybszej do najwolniejszej)}
+\label{tab:performance}
+\begin{tabular}{llr}
+\toprule
+\textbf{Metoda} & \textbf{Typ danych} & \textbf{Średni czas [s]} \\
+\midrule
+mat\_det\_2x2 & float64 & 0.159 \\
+mat\_det\_3x3 & float64 & 0.160 \\
+mat\_det\_3x3 & float32 & 0.164 \\
+mat\_det\_2x2 & float32 & 0.164 \\
+\midrule
+mat\_det\_2x2\_lib & float64 & 0.302 \\
+mat\_det\_3x3\_lib & float64 & 0.313 \\
+mat\_det\_3x3\_lib & float32 & 0.329 \\
+mat\_det\_2x2\_lib & float32 & 0.337 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+% ==================== SEKCJA 6: WNIOSKI ====================
+\section{Wnioski}
+
+Na podstawie przeprowadzonych eksperymentów można sformułować następujące wnioski:
+
+\begin{enumerate}
+    \item \textbf{Stabilność numeryczna zależy od typu danych i rozmiaru wyznacznika.} Wszystkie metody 3×3 z \texttt{float64} dały idealne wyniki (0 różnic) dla wszystkich czterech zestawów danych. Problem pojawia się dopiero dla wyznaczników 2×2 z \texttt{float32} przy ekstremalnie dużych współrzędnych ($10^{14}$): własna implementacja osiągnęła 100\% błąd, biblioteczna 93\% błąd.
+    
+    \item \textbf{Typowe zastosowania są bezpieczne dla wszystkich metod.} Zestawy A ($\pm 1000$), C (okrąg $R=100$) i D (punkty współliniowe) wykazały idealną zgodność wszystkich 24 kombinacji parametrów z metodą referencyjną. Dla typowych zakresów współrzędnych w zastosowaniach CAD/GIS (współrzędne $\pm 10^3$--$10^6$) nawet \texttt{float32} z wyznacznikami 2×2 zapewnia poprawne wyniki.
+    
+    \item \textbf{Wydajność: implementacje własne przewyższają biblioteczne.} Własne implementacje są około 2× szybsze niż \texttt{np.linalg.det}. Najszybsza metoda (mat\_det\_2x2 z \texttt{float64}) osiąga czas 0.159\,s, podczas gdy najwolniejsza (mat\_det\_2x2\_lib z \texttt{float32}) potrzebuje 0.337\,s. Wyznaczniki 3×3 nie są wolniejsze od 2×2 pomimo większej liczby operacji. Typ danych ma minimalny wpływ na własne implementacje (różnica \textless3\%), ale paradoksalnie \texttt{float32} spowalnia metody biblioteczne (związane z konwersją danych w \texttt{numpy}).
+    
+    \item \textbf{Tolerancja epsilon nie wpływa na wyniki ani wydajność.} W ramach tego samego typu danych i metody wartość $\varepsilon$ (testowane: $10^{-12}$, $10^{-9}$, $10^{-6}$, $10^{-3}$) nie miała wpływu ani na dokładność klasyfikacji, ani na czas wykonania.
+    
+    \item \textbf{Rekomendacja praktyczna zależna od zastosowania.} Dla aplikacji wymagających najwyższej dokładności oraz obsługi ekstremalnych współrzędnych ($\geq 10^{10}$) zaleca się wyznacznik 3×3 z \texttt{float64}. Dla zastosowań o typowych zakresach współrzędnych (CAD/GIS, $\pm 10^3$--$10^6$) wystarczy wyznacznik 2×2 z \texttt{float64}. W przypadku priorytetyzacji wydajności warto stosować własne implementacje wyznaczników zamiast funkcji bibliotecznych, co zapewnia 2-krotną poprawę szybkości bez utraty dokładności.
+\end{enumerate}
+
+% ==================== SEKCJA 5: BIBLIOGRAFIA ====================
+\section{Bibliografia}
+
+\begin{enumerate}
+    \item Materiały z wykładu „Algorytmy Geometryczne"
+    \item Dokumentacja biblioteki NumPy: \url{https://numpy.org/doc/}
+    \item Dokumentacja biblioteki SciPy: \url{https://docs.scipy.org/}
+\end{enumerate}
+
+\end{document}

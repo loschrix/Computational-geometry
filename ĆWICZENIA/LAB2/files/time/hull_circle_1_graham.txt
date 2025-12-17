@@ -1,0 +1,2 @@
+Czas wykonania: 0.921900 ms (0.000921900 s)
+Liczba wierzchołków otoczki: 100

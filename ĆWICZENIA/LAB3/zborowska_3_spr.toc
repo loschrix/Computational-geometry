@@ -1,0 +1,23 @@
+\babel@toc {polish}{}\relax 
+\contentsline {section}{\numberline {1}Dane techniczne}{2}{section.1}%
+\contentsline {section}{\numberline {2}Podstawy teoretyczne}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Wielokąty monotoniczne}{2}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}Definicja $y$-monotoniczności}{2}{subsubsection.2.1.1}%
+\contentsline {subsubsection}{\numberline {2.1.2}Własności wielokątów $y$-monotonicznych:}{2}{subsubsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.2}Kategorie wierzchołków}{2}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Triangulacja wielokątów monotonicznych}{3}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Realizacja ćwiczenia}{3}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Zbiory testowe}{3}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}Wielokąty A i B -- podstawowe przypadki monotoniczne}{5}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}Wielokąt C -- wielokrotne wklęsłości}{5}{subsubsection.3.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.3}Wielokąt D -- choinka (naprzemienne wybieranie przekątnych)}{5}{subsubsection.3.1.3}%
+\contentsline {subsubsection}{\numberline {3.1.4}Wielokąt E -- jeż (wszystkie przekątne z jednego wierzchołka)}{5}{subsubsection.3.1.4}%
+\contentsline {subsubsection}{\numberline {3.1.5}Wielokąt F -- strzałka (przekątne z pojedynczego wierzchołka)}{5}{subsubsection.3.1.5}%
+\contentsline {subsubsection}{\numberline {3.1.6}Wielokąty G i H -- przypadki niemonotonicze}{5}{subsubsection.3.1.6}%
+\contentsline {subsection}{\numberline {3.2}Implementacja algorytmów}{5}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Sprawdzanie $y$-monotoniczności \texttt {is\_y\_monotonic(polygon)}}{5}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Klasyfikacja wierzchołków \texttt {color\_vertex(polygon)}}{6}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}Triangulacja wielokąta monotonicznego \texttt {triangulation(polygon)}}{6}{subsubsection.3.2.3}%
+\contentsline {section}{\numberline {4}Wyniki i analiza}{8}{section.4}%
+\contentsline {section}{\numberline {5}Wnioski}{10}{section.5}%
+\contentsline {section}{\numberline {6}Bibliografia}{10}{section.6}%
