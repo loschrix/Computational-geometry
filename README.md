@@ -155,3 +155,5 @@ This project was created as part of the *Algorytmy Geometryczne* (Computational 
 The implementations follow standard computational geometry algorithms as described in:
 - Computational Geometry: Algorithms and Applications (de Berg et al.)
 - Introduction to Algorithms (Cormen et al.)
+
+This repository makes use of visualization and testing tools provided by the BIT Science Club: [aghbit/Algorytmy-Geometryczne](https://github.com/aghbit/Algorytmy-Geometryczne). These files are not included in this repository and must be obtained separately.
